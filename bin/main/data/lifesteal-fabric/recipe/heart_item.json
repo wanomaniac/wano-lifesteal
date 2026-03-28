@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "minecraft:enchanted_golden_apple",
+    "H": "lifesteal-fabric:heart_fragment",
+    "N": "minecraft:nether_star"
+  },
+  "pattern": [
+    "NHN",
+    "HEH",
+    "NHN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lifesteal-fabric:heart_item"
+  }
+}

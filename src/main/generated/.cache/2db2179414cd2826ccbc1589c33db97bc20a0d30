@@ -1,0 +1,7 @@
+// 1.21.6	-999999999-01-01T00:00:00	Lifesteal Fabric/Lifesteal Fabric Recipes
+1c9521e9b46b2c1030f3041f9e289df7e95d155a data/lifesteal-fabric/advancement/recipes/misc/heart_fragment.json
+b5a860e6cd4418edd96c954bdd435b8e4026c1e0 data/lifesteal-fabric/advancement/recipes/misc/heart_item.json
+03e0e087f437867c138b5cb0425313ffb4fae885 data/lifesteal-fabric/advancement/recipes/misc/life_beacon.json
+71eb37ff37586a8850ceff9b2d841d6699794485 data/lifesteal-fabric/recipe/heart_fragment.json
+62c9b45258d72eedd8e9a7d77afd14da629c6f9e data/lifesteal-fabric/recipe/heart_item.json
+00822fa9756ff7cb9b5a202ff2d97743b56105ad data/lifesteal-fabric/recipe/life_beacon.json

@@ -1,0 +1,7 @@
+// 1.21.6	-999999999-01-01T00:00:00	Lifesteal Fabric/Model Definitions
+ed2ebd5492cb94114b00467a1837658ff6648a3f assets/lifesteal-fabric/items/heart_fragment.json
+71b74e7903f07afc927ea5362ccc5da53588765b assets/lifesteal-fabric/items/heart_item.json
+9a2e904aea9aff96f501451ebebec1c552be33a1 assets/lifesteal-fabric/items/life_beacon.json
+7cb8bcfda2a2413cbebf4eaadad1908e5ab1231c assets/lifesteal-fabric/models/item/heart_fragment.json
+29d6c0cfccc76171a041e88d53675fa1f43dc9c7 assets/lifesteal-fabric/models/item/heart_item.json
+49100b1ae6e1a5310bf367de55679544f20dbd73 assets/lifesteal-fabric/models/item/life_beacon.json

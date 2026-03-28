@@ -1,0 +1,7 @@
+{
+  "item.lifesteal-fabric.heart_item": "§bHeart",
+  "item.lifesteal-fabric.life_beacon": "§dBeacon of Life",
+  "item.lifesteal-fabric.heart_fragment": "§eHeart Fragment",
+  "enchantment.lifesteal-fabric.lifesteal": "Life Steal",
+  "enchantment.lifesteal-fabric.lifesteal.desc": "Chance to steal an extra heart when killing a player"
+}

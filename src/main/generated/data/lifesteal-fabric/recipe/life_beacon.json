@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "lifesteal-fabric:heart_item",
+    "N": "minecraft:netherite_block",
+    "R": "minecraft:recovery_compass"
+  },
+  "pattern": [
+    "NHN",
+    "HRH",
+    "NHN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lifesteal-fabric:life_beacon"
+  }
+}

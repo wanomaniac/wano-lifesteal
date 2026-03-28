@@ -1,0 +1,4 @@
+{
+  "function": "minecraft:give",
+  "item": "lifesteal-fabric:heart_item"
+}

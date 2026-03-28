@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_heart_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lifesteal-fabric:heart_item"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recovery_compass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:recovery_compass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "lifesteal-fabric:life_beacon"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_recovery_compass",
+      "has_heart_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lifesteal-fabric:life_beacon"
+    ]
+  }
+}

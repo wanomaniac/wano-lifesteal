@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "lifesteal-fabric:item/life_beacon"
+  }
+}
