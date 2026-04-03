@@ -1,9 +1,12 @@
 package dogwhale65.lifesteal.screen;
 
 import com.mojang.authlib.GameProfile;
+import dogwhale65.lifesteal.LifestealFabricClient;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.text.Text;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -22,15 +25,15 @@ public class PageManager {
     /**
      * Populates the current page with player items
      */
-    public void populateCurrentPage(Inventory inventory, List<GameProfile> bannedPlayers,
-                                   List<GameProfile> spectatorPlayers, ReviveItemFactory itemFactory) {
+    public void populateCurrentPage(Inventory inventory, List<PlayerConfigEntry> bannedPlayers,
+                                   List<PlayerConfigEntry> spectatorPlayers, ReviveItemFactory itemFactory) {
         // Clear the inventory
         for (int i = 0; i < inventory.size(); i++) {
             inventory.setStack(i, ItemStack.EMPTY);
         }
 
         // Combine banned and spectator players
-        List<GameProfile> allRevivablePlayers = getAllRevivablePlayers(bannedPlayers, spectatorPlayers);
+        List<PlayerConfigEntry> allRevivablePlayers = getAllRevivablePlayers(bannedPlayers, spectatorPlayers);
 
         // Calculate page bounds
         int startIndex = currentPage * ITEMS_PER_PAGE;
@@ -38,9 +41,13 @@ public class PageManager {
 
         // Add players for current page
         for (int i = startIndex; i < endIndex; i++) {
-            GameProfile profile = allRevivablePlayers.get(i);
+            PlayerConfigEntry profile = allRevivablePlayers.get(i);
             boolean isSpectator = spectatorPlayers.contains(profile);
-            ItemStack reviveItem = itemFactory.createReviveItem(profile, isSpectator);
+            if(LifestealFabric.CURRENT_SERVER == null) return;
+            var profileOpt = LifestealFabric.CURRENT_SERVER.getApiServices().profileResolver().getProfileById(profile.id());
+            if(profileOpt.isEmpty()) return;
+            var gProfile = profileOpt.get();
+            ItemStack reviveItem = itemFactory.createReviveItem(gProfile, isSpectator);
             inventory.setStack(i - startIndex, reviveItem);
         }
 
@@ -50,8 +57,8 @@ public class PageManager {
         LifestealFabric.LOGGER.info("Populated page " + (currentPage + 1) + " with " + (endIndex - startIndex) + " items");
     }
 
-    private List<GameProfile> getAllRevivablePlayers(List<GameProfile> bannedPlayers, List<GameProfile> spectatorPlayers) {
-        List<GameProfile> allPlayers = new java.util.ArrayList<>();
+    private List<PlayerConfigEntry> getAllRevivablePlayers(List<PlayerConfigEntry> bannedPlayers, List<PlayerConfigEntry> spectatorPlayers) {
+        List<PlayerConfigEntry> allPlayers = new java.util.ArrayList<>();
         allPlayers.addAll(bannedPlayers);
         allPlayers.addAll(spectatorPlayers);
         return allPlayers;

@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import dogwhale65.lifesteal.LifestealFabric;
+import net.minecraft.server.PlayerConfigEntry;
 
 import java.util.List;
 
@@ -22,19 +23,22 @@ public class ConfirmationDialog {
     /**
      * Shows a confirmation dialog for reviving a player
      */
-    public void showConfirmationDialog(String playerName, List<GameProfile> bannedPlayers, List<GameProfile> spectatorPlayers) {
+    public void showConfirmationDialog(String playerName, List<PlayerConfigEntry> bannedPlayers, List<PlayerConfigEntry> spectatorPlayers) {
         // Clear the inventory
         for (int i = 0; i < inventory.size(); i++) {
             inventory.setStack(i, ItemStack.EMPTY);
         }
 
         // Find the player's profile
-        GameProfile playerProfile = findPlayerProfile(playerName, bannedPlayers, spectatorPlayers);
+        PlayerConfigEntry playerProfile = findPlayerProfile(playerName, bannedPlayers, spectatorPlayers);
         boolean isSpectator = spectatorPlayers.contains(playerProfile);
-
         if (playerProfile != null) {
             // Create confirmation item
-            ItemStack confirmationItem = itemFactory.createConfirmationItem(playerProfile, isSpectator);
+            if(LifestealFabric.CURRENT_SERVER == null) return;
+            var profileOpt = LifestealFabric.CURRENT_SERVER.getApiServices().profileResolver().getProfileById(playerProfile.id());
+            if(profileOpt.isEmpty()) return;
+            var gProfile = profileOpt.get();
+            ItemStack confirmationItem = itemFactory.createConfirmationItem(gProfile, isSpectator);
             inventory.setStack(13, confirmationItem); // Place the confirmation item in the center
 
             // Create YES button
@@ -49,17 +53,17 @@ public class ConfirmationDialog {
         }
     }
 
-    private GameProfile findPlayerProfile(String playerName, List<GameProfile> bannedPlayers, List<GameProfile> spectatorPlayers) {
+    private PlayerConfigEntry findPlayerProfile(String playerName, List<PlayerConfigEntry> bannedPlayers, List<PlayerConfigEntry> spectatorPlayers) {
         // Check banned players first
-        for (GameProfile profile : bannedPlayers) {
-            if (profile.getName().equals(playerName)) {
+        for (PlayerConfigEntry profile : bannedPlayers) {
+            if (profile.name().equals(playerName)) {
                 return profile;
             }
         }
 
         // Check spectator players
-        for (GameProfile profile : spectatorPlayers) {
-            if (profile.getName().equals(playerName)) {
+        for (PlayerConfigEntry profile : spectatorPlayers) {
+            if (profile.name().equals(playerName)) {
                 return profile;
             }
         }

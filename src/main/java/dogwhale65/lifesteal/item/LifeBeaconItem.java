@@ -28,7 +28,7 @@ public class LifeBeaconItem extends Item {
         if (!world.isClient() && user instanceof ServerPlayerEntity serverPlayer) {
             // Create screen handler factory
             NamedScreenHandlerFactory screenHandlerFactory = new SimpleNamedScreenHandlerFactory(
-                (syncId, inventory, player) -> new ReviveScreenHandler(syncId, inventory, serverPlayer.getServer()),
+                (syncId, inventory, player) -> new ReviveScreenHandler(syncId, inventory, serverPlayer.getEntityWorld().getServer()),
                 Text.literal("Revive Players")
             );
             
