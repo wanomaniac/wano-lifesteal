@@ -18,7 +18,10 @@ import net.minecraft.util.Formatting;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.rule.GameRules;
 
-import java.util.*;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public class DeathEventHandler {
 
@@ -141,11 +144,11 @@ public class DeathEventHandler {
                     // Suppress death messages for spectator players completely
                     ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, false, serverPlayer.getEntityWorld().getServer());
                     // Don't broadcast anything for spectator deaths
-                    ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, true, serverPlayer.getEntityWorld().getServer());
+                    ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES,true, serverPlayer.getEntityWorld().getServer());
                 } else if (isFullDead(serverPlayer)) {
                     // Suppress the default death message for final deaths
                     ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, false, serverPlayer.getEntityWorld().getServer());
-                    Objects.requireNonNull(serverPlayer.getEntityWorld().getServer()).getPlayerManager().broadcast(createCustomDeathMessage(serverPlayer.getName().getString()), false);
+                    serverPlayer.getEntityWorld().getServer().getPlayerManager().broadcast(createCustomDeathMessage(serverPlayer.getName().getString()), false);
                     ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, true, serverPlayer.getEntityWorld().getServer());
                 }
             }

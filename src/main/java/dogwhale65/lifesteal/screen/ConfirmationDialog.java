@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import dogwhale65.lifesteal.LifestealFabric;
-import net.minecraft.server.PlayerConfigEntry;
 
 import java.util.List;
 
@@ -23,14 +22,14 @@ public class ConfirmationDialog {
     /**
      * Shows a confirmation dialog for reviving a player
      */
-    public void showConfirmationDialog(String playerName, List<PlayerConfigEntry> bannedPlayers, List<PlayerConfigEntry> spectatorPlayers) {
+    public void showConfirmationDialog(String playerName, List<GameProfile> bannedPlayers, List<GameProfile> spectatorPlayers) {
         // Clear the inventory
         for (int i = 0; i < inventory.size(); i++) {
             inventory.setStack(i, ItemStack.EMPTY);
         }
 
         // Find the player's profile
-        PlayerConfigEntry playerProfile = findPlayerProfile(playerName, bannedPlayers, spectatorPlayers);
+        GameProfile playerProfile = findPlayerProfile(playerName, bannedPlayers, spectatorPlayers);
         boolean isSpectator = spectatorPlayers.contains(playerProfile);
 
         if (playerProfile != null) {
@@ -50,17 +49,17 @@ public class ConfirmationDialog {
         }
     }
 
-    private PlayerConfigEntry findPlayerProfile(String playerName, List<PlayerConfigEntry> bannedPlayers, List<PlayerConfigEntry> spectatorPlayers) {
+    private GameProfile findPlayerProfile(String playerName, List<GameProfile> bannedPlayers, List<GameProfile> spectatorPlayers) {
         // Check banned players first
-        for (PlayerConfigEntry profile : bannedPlayers) {
-            if (profile.name().equals(playerName)) {
+        for (GameProfile profile : bannedPlayers) {
+            if (profile.getName().equals(playerName)) {
                 return profile;
             }
         }
 
         // Check spectator players
-        for (PlayerConfigEntry profile : spectatorPlayers) {
-            if (profile.name().equals(playerName)) {
+        for (GameProfile profile : spectatorPlayers) {
+            if (profile.getName().equals(playerName)) {
                 return profile;
             }
         }

@@ -17,7 +17,7 @@ import java.util.List;
 public class PlayerCollector {
     private final MinecraftServer server;
     private final List<PlayerConfigEntry> bannedPlayers = new ArrayList<>();
-    private final List<PlayerConfigEntry> spectatorPlayers = new ArrayList<>();
+    private final List<GameProfile> spectatorPlayers = new ArrayList<>();
 
     public PlayerCollector(MinecraftServer server) {
         this.server = server;
@@ -43,7 +43,7 @@ public class PlayerCollector {
         String[] bannedNames = bannedPlayerList.getNames();
         LifestealFabric.LOGGER.info("Found " + bannedNames.length + " banned players");
 
-        var userCache = server.getApiServices().nameToIdCache();
+        var userCache = server.getUserCache();
         if (userCache == null) {
             LifestealFabric.LOGGER.info("UserCache is null");
             return;
@@ -58,17 +58,17 @@ public class PlayerCollector {
 
             var profileOpt = userCache.findByName(playerName);
             if (profileOpt.isPresent()) {
-                PlayerConfigEntry profile = profileOpt.get();
+                GameProfile profile = profileOpt.get();
                 
                 // FIX: Validate and handle banned player profile UUID
-                if (profile.id() == null) {
+                if (profile.getId() == null) {
                     LifestealFabric.LOGGER.warn("[UUID_FIX] Banned player profile has null UUID: " + playerName + ", generating fallback");
                     // Generate a fallback UUID for consistency
                     java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(playerName.getBytes());
                     LifestealFabric.LOGGER.info("[UUID_FIX] Generated fallback UUID for banned player " + playerName + ": " + fallbackUuid.toString());
                 } else {
                     try {
-                        String uuidString = profile.id().toString();
+                        String uuidString = profile.getId().toString();
                         LifestealFabric.LOGGER.info("[UUID_FIX] Validated banned player UUID for " + playerName + ": " + uuidString);
                     } catch (Exception e) {
                         LifestealFabric.LOGGER.error("[UUID_FIX] Failed to convert banned player UUID to string for " + playerName + ": " + e.getMessage());
@@ -104,17 +104,17 @@ public class PlayerCollector {
                 // Check if they have low hearts (indicating they died and became spectator)
                 double maxHealth = serverPlayer.getAttributeValue(EntityAttributes.MAX_HEALTH);
                 if (maxHealth <= 6.0) { // 3 hearts or less
-                    PlayerConfigEntry profile = serverPlayer.getPlayerConfigEntry();
+                    GameProfile profile = serverPlayer.getGameProfile();
                     
                     // FIX: Validate spectator player profile UUID
-                    if (profile.id() == null) {
+                    if (profile.getId() == null) {
                         LifestealFabric.LOGGER.warn("[UUID_FIX] Spectator player profile has null UUID: " + serverPlayer.getName().getString() + ", generating fallback");
                         // Generate a fallback UUID for consistency
                         java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(serverPlayer.getName().getString().getBytes());
                         LifestealFabric.LOGGER.info("[UUID_FIX] Generated fallback UUID for spectator " + serverPlayer.getName().getString() + ": " + fallbackUuid.toString());
                     } else {
                         try {
-                            String uuidString = profile.id().toString();
+                            String uuidString = profile.getId().toString();
                             LifestealFabric.LOGGER.info("[UUID_FIX] Validated spectator player UUID for " + serverPlayer.getName().getString() + ": " + uuidString);
                         } catch (Exception e) {
                             LifestealFabric.LOGGER.error("[UUID_FIX] Failed to convert spectator UUID to string for " + serverPlayer.getName().getString() + ": " + e.getMessage());
@@ -131,16 +131,16 @@ public class PlayerCollector {
         LifestealFabric.LOGGER.info("Total spectator players collected: " + spectatorPlayers.size());
     }
 
-    public List<PlayerConfigEntry> getBannedPlayers() {
+    public List<GameProfile> getBannedPlayers() {
         return bannedPlayers;
     }
 
-    public List<PlayerConfigEntry> getSpectatorPlayers() {
+    public List<GameProfile> getSpectatorPlayers() {
         return spectatorPlayers;
     }
 
-    public List<PlayerConfigEntry> getAllRevivablePlayers() {
-        List<PlayerConfigEntry> allPlayers = new ArrayList<>();
+    public List<GameProfile> getAllRevivablePlayers() {
+        List<GameProfile> allPlayers = new ArrayList<>();
         allPlayers.addAll(bannedPlayers);
         allPlayers.addAll(spectatorPlayers);
         return allPlayers;

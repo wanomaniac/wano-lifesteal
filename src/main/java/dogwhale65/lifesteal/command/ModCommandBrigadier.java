@@ -10,7 +10,6 @@ import dogwhale65.lifesteal.config.ClientSettingsManager;
 import dogwhale65.lifesteal.LifestealFabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.command.DefaultPermissions;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
@@ -49,7 +48,7 @@ public class ModCommandBrigadier {
             LifestealFabric.LOGGER.debug("[DEBUG] Registering revive command");
             LiteralCommandNode<ServerCommandSource> revive = CommandManager
                     .literal("revive")
-                    .requires(source -> source.getPermissions().hasPermission(DefaultPermissions.ADMINS))
+                    .requires(source -> source.hasPermissionLevel(2))
                     .executes(ModCommandFunctions::revive)
                     .build();
 
@@ -69,7 +68,7 @@ public class ModCommandBrigadier {
             LifestealFabric.LOGGER.debug("[DEBUG] Registering deathban command");
             LiteralCommandNode<ServerCommandSource> deathBan = CommandManager
                     .literal("deathban")
-                    .requires(source -> source.getPermissions().hasPermission(DefaultPermissions.ADMINS))
+                    .requires(source -> source.getPermissions().hasPermission(Default))
                     .build();
 
             CommandNode<ServerCommandSource> deathBanPlayer = CommandManager
@@ -106,7 +105,7 @@ public class ModCommandBrigadier {
             // Config subcommand
             LiteralCommandNode<ServerCommandSource> configCommand = CommandManager
                     .literal("config")
-                    .requires(source -> source.getPermissions().hasPermission(DefaultPermissions.ADMINS))
+                    .requires(source -> source.hasPermissionLevel(2))
                     .build();
 
             LiteralCommandNode<ServerCommandSource> configReload = CommandManager
@@ -313,7 +312,7 @@ public class ModCommandBrigadier {
 
             // Health subcommand
             LiteralCommandNode<ServerCommandSource> healthCommand = CommandManager.literal("hearts")
-                    .requires(source -> source.getPermissions().hasPermission(DefaultPermissions.ADMINS)) // only ops
+                    .requires(source -> source.hasPermissionLevel(2)) // only ops
                     .build();
 
             dispatcher.getRoot().addChild(healthCommand);

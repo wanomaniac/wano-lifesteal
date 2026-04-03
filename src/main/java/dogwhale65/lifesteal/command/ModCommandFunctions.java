@@ -13,7 +13,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -235,7 +234,7 @@ public class ModCommandFunctions {
         player.openHandledScreen(new NamedScreenHandlerFactory() {
             @Override
             public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity playerEntity) {
-                return new ReviveScreenHandler(syncId, playerInventory, player.getEntityWorld().getServer());
+                return new ReviveScreenHandler(syncId, playerInventory, player.getServer());
             }
 
             @Override
@@ -260,15 +259,15 @@ public class ModCommandFunctions {
         net.minecraft.server.MinecraftServer server = source.getServer();
         
         // Try to find the player by name or UUID
-        java.util.Optional<PlayerConfigEntry> profileOpt;
+        java.util.Optional<com.mojang.authlib.GameProfile> profileOpt;
         
         // First try to parse as UUID
         try {
             java.util.UUID uuid = java.util.UUID.fromString(playerInput);
-            profileOpt = server.getApiServices().nameToIdCache().getByUuid(uuid);
+            profileOpt = server.getUserCache().getByUuid(uuid);
         } catch (IllegalArgumentException e) {
             // Not a valid UUID, try by name
-            profileOpt = server.getApiServices().nameToIdCache().findByName(playerInput);
+            profileOpt = server.getUserCache().findByName(playerInput);
         }
         
         if (profileOpt.isEmpty()) {
@@ -276,8 +275,8 @@ public class ModCommandFunctions {
             return 0;
         }
         
-        PlayerConfigEntry profile = profileOpt.get();
-        String playerName = profile.name();
+        com.mojang.authlib.GameProfile profile = profileOpt.get();
+        String playerName = profile.getName();
         
         // Create ReviveLogic instance to handle the revival
         java.util.Map<java.util.UUID, Long> lastReviveTimestamps = new java.util.HashMap<>();
@@ -322,7 +321,7 @@ public class ModCommandFunctions {
         net.minecraft.server.MinecraftServer server = source.getServer();
         LifestealServerConfig config = LifestealServerConfig.getInstance();
 
-        server.getApiServices().nameToIdCache().findByName(playerInput).ifPresentOrElse(gameProfile -> {
+        server.getUserCache().findByName(playerInput).ifPresentOrElse(gameProfile -> {
             net.minecraft.server.BannedPlayerList bannedPlayerList = server.getPlayerManager().getUserBanList();
             net.minecraft.server.BannedPlayerEntry banEntry = new net.minecraft.server.BannedPlayerEntry(
                     gameProfile,
@@ -333,7 +332,7 @@ public class ModCommandFunctions {
             );
             bannedPlayerList.add(banEntry);
 
-            ServerPlayerEntity playerToBan = server.getPlayerManager().getPlayer(gameProfile.id());
+            ServerPlayerEntity playerToBan = server.getPlayerManager().getPlayer(gameProfile.getId());
             if (playerToBan != null) {
                 // Send custom message
                 playerToBan.networkHandler.disconnect(Text.literal(config.getFinalDeathMessage()));
@@ -343,7 +342,7 @@ public class ModCommandFunctions {
                 try {
                     String soundId = config.getFinalDeathSound();
                     net.minecraft.util.Identifier soundIdentifier = net.minecraft.util.Identifier.of(soundId);
-                    playerToBan.getEntityWorld().playSound(null, playerToBan.getBlockPos(),
+                    playerToBan.getWorld().playSound(null, playerToBan.getBlockPos(),
                         net.minecraft.registry.Registries.SOUND_EVENT.get(soundIdentifier),
                         net.minecraft.sound.SoundCategory.PLAYERS, 1.0f, 1.0f);
                 } catch (Exception ignored) {}
@@ -368,7 +367,7 @@ public class ModCommandFunctions {
                         // Add more mappings as needed
                     }
                     if (effect != null) {
-                        playerToBan.getEntityWorld().spawnParticles(
+                        playerToBan.getWorld().spawnParticles(
                             effect,
                             playerToBan.getX(), playerToBan.getY() + 1, playerToBan.getZ(),
                             30, 0.5, 0.5, 0.5, 0.1);
@@ -383,7 +382,7 @@ public class ModCommandFunctions {
                             case "firework":
                                 try {
                                     net.minecraft.entity.EntityType.FIREWORK_ROCKET.spawn(
-                                        (net.minecraft.server.world.ServerWorld) playerToBan.getEntityWorld(),
+                                        (net.minecraft.server.world.ServerWorld) playerToBan.getWorld(),
                                         null, // Consumer<Entity>
                                         playerToBan.getBlockPos().up(),
                                         net.minecraft.entity.SpawnReason.TRIGGERED,
@@ -395,7 +394,7 @@ public class ModCommandFunctions {
                             case "lightning":
                                 try {
                                     net.minecraft.entity.EntityType.LIGHTNING_BOLT.spawn(
-                                        (net.minecraft.server.world.ServerWorld) playerToBan.getEntityWorld(),
+                                        (net.minecraft.server.world.ServerWorld) playerToBan.getWorld(),
                                         null, // Consumer<Entity>
                                         playerToBan.getBlockPos(),
                                         net.minecraft.entity.SpawnReason.TRIGGERED,

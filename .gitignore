@@ -1,29 +1,25 @@
-# Gradle build output
-/build/
-/out/
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
 
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea/*
+!.idea/scopes
 
-# IntelliJ IDEA
-/.idea/
-/*.iml
+# gradle
+build
+.gradle
 
-# VS Code
-/.vscode/
+# other
+eclipse
+run
+runs
 
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-
-# Minecraft specific
-/run/
-*.jar
-
-# User-specific files
-*.swp
-*.swo
-
-# Local environment
-.env

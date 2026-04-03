@@ -1,7 +1,5 @@
 package dogwhale65.lifesteal.screen;
 
-import net.minecraft.command.DefaultPermissions;
-import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -123,7 +121,7 @@ public class ReviveScreenHandler extends ScreenHandler {
     @Override
     public boolean canUse(PlayerEntity player) {
         // Operators (permission level 2) can use the revive menu without a Life Beacon
-        if (player.getPermissions().hasPermission(DefaultPermissions.ADMINS)) {
+        if (player.hasPermissionLevel(2)) {
             return this.inventory.canPlayerUse(player);
         }
         
@@ -214,10 +212,10 @@ public class ReviveScreenHandler extends ScreenHandler {
                                 player.sendMessage(Text.literal("Successfully revived " + playerName + "!").formatted(Formatting.GREEN), false);
 
                                 // Remove the Life Beacon from the player's inventory (only if they have one and are not an operator)
-                                if (!player.getPermissions().hasPermission(DefaultPermissions.ADMINS) && lifeBeaconManager.hasLifeBeaconInInventory(player)) {
+                                if (!player.hasPermissionLevel(2) && lifeBeaconManager.hasLifeBeaconInInventory(player)) {
                                     lifeBeaconManager.removeLifeBeaconFromInventory(player);
                                     LifestealFabric.LOGGER.info("Life Beacon removed from player inventory after revival.");
-                                } else if (player.getPermissions().hasPermission(DefaultPermissions.ADMINS)) {
+                                } else if (player.hasPermissionLevel(2)) {
                                     LifestealFabric.LOGGER.info("Operator revived " + playerName + " without consuming a Life Beacon.");
                                 }
 

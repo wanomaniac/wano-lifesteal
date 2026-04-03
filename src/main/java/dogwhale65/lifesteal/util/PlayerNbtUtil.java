@@ -2,7 +2,6 @@ package dogwhale65.lifesteal.util;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.util.WorldSavePath;
 
 import java.io.File;
@@ -12,7 +11,7 @@ import java.util.UUID;
 
 public record PlayerNbtUtil(MinecraftServer server) {
     public boolean doesNbtPlayerDataExist(String name) {
-        Optional<PlayerConfigEntry> profile = server.getApiServices().nameToIdCache().findByName(name);
+        Optional<GameProfile> profile = Objects.requireNonNull(server.getApiServices().profileResolver().getProfileByName(name));
         if (profile.isEmpty()) return false;
 
         UUID uuid = profile.get().id();
@@ -24,7 +23,7 @@ public record PlayerNbtUtil(MinecraftServer server) {
     }
 
     public void writeHealthToNbtPlayer(String name, double hearts) {
-        Optional<PlayerConfigEntry> profile = server.getApiServices().nameToIdCache().findByName(name);
+        Optional<GameProfile> profile = Objects.requireNonNull(server.getApiServices().profileResolver()).getProfileByName(name);
         if (profile.isEmpty()) return;
 
         UUID uuid = profile.get().id();
@@ -70,7 +69,7 @@ public record PlayerNbtUtil(MinecraftServer server) {
     }
 
     public double getHealthFromNbtPlayer(String name) {
-        Optional<PlayerConfigEntry> profile = server.getApiServices().nameToIdCache().findByName(name);
+        Optional<GameProfile> profile = Objects.requireNonNull(server.getApiServices().profileResolver()).getProfileByName(name);
         if (profile.isEmpty()) return -1;
 
         UUID uuid = profile.get().id();
