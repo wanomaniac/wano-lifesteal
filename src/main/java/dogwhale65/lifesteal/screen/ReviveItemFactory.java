@@ -3,6 +3,7 @@ package dogwhale65.lifesteal.screen;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.text.Text;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -12,7 +13,7 @@ import dogwhale65.lifesteal.LifestealFabric;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 
 /**
  * Factory class for creating revive-related GUI items
@@ -22,11 +23,11 @@ public class ReviveItemFactory {
     /**
      * Creates a revive item for a player
      */
-    public ItemStack createReviveItem(GameProfile profile, boolean isSpectator) {
-        LifestealFabric.LOGGER.info("Creating revive item using DataComponents for: " + profile.getName() + " (spectator: " + isSpectator + ")");
+    public ItemStack createReviveItem(PlayerConfigEntry profile, boolean isSpectator) {
+        LifestealFabric.LOGGER.info("Creating revive item using DataComponents for: " + profile.name() + " (spectator: " + isSpectator + ")");
 
         // FIX: Validate profile and UUID before processing
-        if (profile == null || profile.getName() == null || profile.getName().trim().isEmpty()) {
+        if (profile == null || profile.name() == null || profile.name().trim().isEmpty()) {
             LifestealFabric.LOGGER.error("[UUID_FIX] Invalid profile provided for revive item creation");
             return createErrorItem("Invalid Player Profile");
         }
@@ -38,34 +39,28 @@ public class ReviveItemFactory {
             
             // FIX: Properly handle ProfileComponent with UUID validation
             ProfileComponent profileComponent;
-            if (completeProfile.getId() != null) {
+            if (completeProfile.id() != null) {
                 // Use the valid UUID from the complete profile
-                profileComponent = new ProfileComponent(
-                    Optional.of(completeProfile.getName()),
-                    Optional.of(completeProfile.getId()),
-                    completeProfile.getProperties()
+                profileComponent = ProfileComponent.ofStatic(
+                    completeProfile
                 );
-                LifestealFabric.LOGGER.info("[UUID_FIX] Created ProfileComponent with valid UUID for: " + completeProfile.getName());
+                LifestealFabric.LOGGER.info("[UUID_FIX] Created ProfileComponent with valid UUID for: " + completeProfile.name());
             } else {
                 // Fallback: Create a new UUID if none exists
-                java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(completeProfile.getName().getBytes());
-                profileComponent = new ProfileComponent(
-                    Optional.of(completeProfile.getName()),
-                    Optional.of(fallbackUuid),
-                    new com.mojang.authlib.properties.PropertyMap()
-                );
-                LifestealFabric.LOGGER.warn("[UUID_FIX] Created ProfileComponent with fallback UUID for: " + completeProfile.getName());
+                java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(completeProfile.name().getBytes());
+                profileComponent = ProfileComponent.ofStatic(completeProfile);
+                LifestealFabric.LOGGER.warn("[UUID_FIX] Created ProfileComponent with fallback UUID for: " + completeProfile.name());
             }
             playerHead.set(DataComponentTypes.PROFILE, profileComponent);
 
             // Set custom name
-            Text customName = Text.literal("Revive " + profile.getName()).formatted(Formatting.YELLOW, Formatting.BOLD);
+            Text customName = Text.literal("Revive " + profile.name()).formatted(Formatting.YELLOW, Formatting.BOLD);
             playerHead.set(DataComponentTypes.CUSTOM_NAME, customName);
 
             // Set lore with safe UUID handling
             List<Text> loreList = new ArrayList<>();
             loreList.add(Text.literal("Click to revive this player").formatted(Formatting.GREEN));
-            loreList.add(Text.literal("Player: " + profile.getName()).formatted(Formatting.GRAY));
+            loreList.add(Text.literal("Player: " + profile.name()).formatted(Formatting.GRAY));
             
             // FIX: Safe UUID handling in lore with proper validation
             String uuidString = getSafeUuidString(profile);
@@ -79,7 +74,7 @@ public class ReviveItemFactory {
 
             playerHead.set(DataComponentTypes.LORE, new LoreComponent(loreList));
 
-            LifestealFabric.LOGGER.info("Successfully created player head with DataComponents for: " + profile.getName());
+            LifestealFabric.LOGGER.info("Successfully created player head with DataComponents for: " + profile.name());
             return playerHead;
 
         } catch (Exception e) {
@@ -91,13 +86,13 @@ public class ReviveItemFactory {
             ItemStack fallbackItem = new ItemStack(Items.PAPER);
 
             // Set custom name
-            Text customName = Text.literal("Revive " + profile.getName()).formatted(Formatting.GOLD, Formatting.BOLD);
+            Text customName = Text.literal("Revive " + profile.name()).formatted(Formatting.GOLD, Formatting.BOLD);
             fallbackItem.set(DataComponentTypes.CUSTOM_NAME, customName);
 
             // Set lore with safe UUID handling
             List<Text> loreList = new ArrayList<>();
             loreList.add(Text.literal("Click to revive this player").formatted(Formatting.GREEN));
-            loreList.add(Text.literal("Player: " + profile.getName()).formatted(Formatting.YELLOW));
+            loreList.add(Text.literal("Player: " + profile.name()).formatted(Formatting.YELLOW));
             loreList.add(Text.literal("This player has run out of hearts").formatted(Formatting.RED));
             
             // FIX: Use safe UUID handling for fallback item
@@ -106,7 +101,7 @@ public class ReviveItemFactory {
 
             fallbackItem.set(DataComponentTypes.LORE, new LoreComponent(loreList));
 
-            LifestealFabric.LOGGER.info("Successfully created fallback paper item for: " + profile.getName());
+            LifestealFabric.LOGGER.info("Successfully created fallback paper item for: " + profile.name());
             return fallbackItem;
 
         } catch (Exception e) {
@@ -116,10 +111,10 @@ public class ReviveItemFactory {
         try {
             // Last resort - simple named item
             ItemStack lastResort = new ItemStack(Items.NAME_TAG);
-            Text customName = Text.literal("Revive " + profile.getName()).formatted(Formatting.RED);
+            Text customName = Text.literal("Revive " + profile.name()).formatted(Formatting.RED);
             lastResort.set(DataComponentTypes.CUSTOM_NAME, customName);
 
-            LifestealFabric.LOGGER.info("Created last resort name tag for: " + profile.getName());
+            LifestealFabric.LOGGER.info("Created last resort name tag for: " + profile.name());
             return lastResort;
 
         } catch (Exception e) {
@@ -134,35 +129,27 @@ public class ReviveItemFactory {
     /**
      * Creates a confirmation dialog item for reviving a player
      */
-    public ItemStack createConfirmationItem(GameProfile profile, boolean isSpectator) {
+    public ItemStack createConfirmationItem(PlayerConfigEntry profile, boolean isSpectator) {
         // FIX: Validate profile before processing
-        if (profile == null || profile.getName() == null) {
+        if (profile == null || profile.name() == null) {
             LifestealFabric.LOGGER.error("[UUID_FIX] Invalid profile provided for confirmation item");
             return createErrorItem("Invalid Player Profile");
         }
 
         ItemStack confirmationItem = new ItemStack(Items.PLAYER_HEAD);
-
+        GameProfile completeProfile = getCompleteProfileWithSkin(profile);
         // Try to find the player's profile for their head with safe UUID handling
         try {
             ProfileComponent profileComponent;
-            if (profile.getId() != null) {
+            if (profile.id() != null) {
                 // Use the valid UUID from the profile
-                profileComponent = new ProfileComponent(
-                    Optional.of(profile.getName()),
-                    Optional.of(profile.getId()),
-                    profile.getProperties()
-                );
-                LifestealFabric.LOGGER.info("[UUID_FIX] Created confirmation ProfileComponent with valid UUID for: " + profile.getName());
+                profileComponent = ProfileComponent.ofStatic(completeProfile);
+                LifestealFabric.LOGGER.info("[UUID_FIX] Created confirmation ProfileComponent with valid UUID for: " + profile.name());
             } else {
                 // Fallback: Create a new UUID if none exists
-                java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(profile.getName().getBytes());
-                profileComponent = new ProfileComponent(
-                    Optional.of(profile.getName()),
-                    Optional.of(fallbackUuid),
-                    new com.mojang.authlib.properties.PropertyMap()
-                );
-                LifestealFabric.LOGGER.warn("[UUID_FIX] Created confirmation ProfileComponent with fallback UUID for: " + profile.getName());
+                java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(profile.name().getBytes());
+                profileComponent = ProfileComponent.ofStatic(completeProfile);
+                LifestealFabric.LOGGER.warn("[UUID_FIX] Created confirmation ProfileComponent with fallback UUID for: " + profile.name());
             }
             confirmationItem.set(DataComponentTypes.PROFILE, profileComponent);
         } catch (Exception e) {
@@ -171,7 +158,7 @@ public class ReviveItemFactory {
         }
 
         confirmationItem.set(DataComponentTypes.CUSTOM_NAME,
-            Text.literal("Revive " + profile.getName() + "?").formatted(Formatting.YELLOW, Formatting.BOLD));
+            Text.literal("Revive " + profile.name() + "?").formatted(Formatting.YELLOW, Formatting.BOLD));
 
         List<Text> lore = new ArrayList<>();
         lore.add(Text.literal("Are you sure you want to revive this player?").formatted(Formatting.GRAY));
@@ -180,7 +167,7 @@ public class ReviveItemFactory {
         } else {
             lore.add(Text.literal("This will unban them from the server.").formatted(Formatting.RED));
         }
-        lore.add(Text.literal("Player: " + profile.getName()).formatted(Formatting.YELLOW));
+        lore.add(Text.literal("Player: " + profile.name()).formatted(Formatting.YELLOW));
         
         // FIX: Add safe UUID to confirmation lore
         String uuidString = getSafeUuidString(profile);
@@ -227,33 +214,31 @@ public class ReviveItemFactory {
         return noButton;
     }
 
-    private GameProfile getCompleteProfileWithSkin(GameProfile profile) {
-        // In Minecraft 1.21.6, the ProfileComponent needs proper skin data
-        // Use the original profile which should have skin properties from the user cache
-        return profile;
+    private GameProfile getCompleteProfileWithSkin(PlayerConfigEntry profile) {
+      return Objects.requireNonNull(LifestealFabric.MOD_SERVER.getPlayerManager().getPlayer(profile.id())).getGameProfile();
     }
 
     /**
      * Safely converts a UUID to string with proper error handling
      */
-    private String getSafeUuidString(GameProfile profile) {
+    private String getSafeUuidString(PlayerConfigEntry profile) {
         if (profile == null) {
             LifestealFabric.LOGGER.error("[UUID_FIX] Null profile provided to getSafeUuidString");
             return "Unknown Profile";
         }
         
-        if (profile.getId() == null) {
-            LifestealFabric.LOGGER.warn("[UUID_FIX] Profile has null UUID, generating fallback for: " + profile.getName());
+        if (profile.id() == null) {
+            LifestealFabric.LOGGER.warn("[UUID_FIX] Profile has null UUID, generating fallback for: " + profile.name());
             // Generate a consistent fallback UUID based on player name
-            return java.util.UUID.nameUUIDFromBytes(profile.getName().getBytes()).toString();
+            return java.util.UUID.nameUUIDFromBytes(profile.name().getBytes()).toString();
         }
         
         try {
-            String uuidString = profile.getId().toString();
-            LifestealFabric.LOGGER.info("[UUID_FIX] Successfully converted UUID for " + profile.getName() + ": " + uuidString);
+            String uuidString = profile.id().toString();
+            LifestealFabric.LOGGER.info("[UUID_FIX] Successfully converted UUID for " + profile.name() + ": " + uuidString);
             return uuidString;
         } catch (Exception e) {
-            LifestealFabric.LOGGER.error("[UUID_FIX] Failed to convert UUID to string for " + profile.getName() + ": " + e.getMessage());
+            LifestealFabric.LOGGER.error("[UUID_FIX] Failed to convert UUID to string for " + profile.name() + ": " + e.getMessage());
             return "Invalid UUID";
         }
     }

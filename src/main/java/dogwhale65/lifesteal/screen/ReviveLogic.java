@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.BannedPlayerList;
 import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -84,7 +85,7 @@ public class ReviveLogic {
 
         try {
             // Get the player's profile
-            var userCache = server.getUserCache();
+            var userCache = server.getApiServices().nameToIdCache();
             if (userCache == null) {
                 LifestealFabric.LOGGER.error("UserCache is null");
                 return false;
@@ -92,17 +93,17 @@ public class ReviveLogic {
 
             var profileOpt = userCache.findByName(playerName);
             if (profileOpt.isPresent()) {
-                GameProfile profile = profileOpt.get();
+                PlayerConfigEntry profile = profileOpt.get();
                 
                 // FIX: Validate profile UUID with fallback handling
-                if (profile.getId() == null) {
+                if (profile.id() == null) {
                     LifestealFabric.LOGGER.warn("[UUID_FIX] Profile has null UUID for player: " + playerName + ", generating fallback");
                     // Generate a fallback UUID for the profile
                     java.util.UUID fallbackUuid = java.util.UUID.nameUUIDFromBytes(playerName.getBytes());
                     LifestealFabric.LOGGER.info("[UUID_FIX] Generated fallback UUID for " + playerName + ": " + fallbackUuid.toString());
                 } else {
                     try {
-                        String uuidString = profile.getId().toString();
+                        String uuidString = profile.id().toString();
                         LifestealFabric.LOGGER.info("[UUID_FIX] Found valid profile UUID for " + playerName + ": " + uuidString);
                     } catch (Exception e) {
                         LifestealFabric.LOGGER.error("[UUID_FIX] Failed to convert profile UUID to string for " + playerName + ": " + e.getMessage());
@@ -112,9 +113,9 @@ public class ReviveLogic {
 
                 // Check if player is spectator first with safe UUID handling
                 ServerPlayerEntity onlinePlayer = null;
-                if (profile.getId() != null) {
+                if (profile.id() != null) {
                     try {
-                        onlinePlayer = server.getPlayerManager().getPlayer(profile.getId());
+                        onlinePlayer = server.getPlayerManager().getPlayer(profile.id());
                     } catch (Exception e) {
                         LifestealFabric.LOGGER.error("[UUID_FIX] Error looking up online player by UUID: " + e.getMessage());
                         // Continue with null onlinePlayer
@@ -206,7 +207,7 @@ public class ReviveLogic {
     private boolean reviveSpectatorPlayer(net.minecraft.server.network.ServerPlayerEntity player) {
         try {
             // Set the player's hearts to the configured revive amount
-            setPlayerHeartsOnRevive(player.getGameProfile());
+            setPlayerHeartsOnRevive(player.getPlayerConfigEntry());
 
             // Change player back to survival mode
             player.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
@@ -219,7 +220,7 @@ public class ReviveLogic {
         }
     }
 
-    private boolean reviveBannedPlayer(GameProfile profile) {
+    private boolean reviveBannedPlayer(PlayerConfigEntry profile) {
         try {
             BannedPlayerList bannedPlayerList = server.getPlayerManager().getUserBanList();
             if (bannedPlayerList == null) {
@@ -239,46 +240,46 @@ public class ReviveLogic {
                 // Save the ban list
                 try {
                     bannedPlayerList.save();
-                    LifestealFabric.LOGGER.info("Successfully unbanned player: " + profile.getName());
+                    LifestealFabric.LOGGER.info("Successfully unbanned player: " + profile.name());
                     return true;
                 } catch (Exception e) {
-                    LifestealFabric.LOGGER.error("Failed to save ban list after unbanning " + profile.getName() + ": " + e.getMessage());
+                    LifestealFabric.LOGGER.error("Failed to save ban list after unbanning " + profile.name() + ": " + e.getMessage());
                     return false;
                 }
             } else {
-                LifestealFabric.LOGGER.error("Player " + profile.getName() + " is not banned");
+                LifestealFabric.LOGGER.error("Player " + profile.name() + " is not banned");
                 return false;
             }
         } catch (Exception e) {
-            LifestealFabric.LOGGER.error("Error reviving banned player " + profile.getName() + ": " + e.getMessage(), e);
+            LifestealFabric.LOGGER.error("Error reviving banned player " + profile.name() + ": " + e.getMessage(), e);
             return false;
         }
     }
 
-    private void setPlayerHeartsOnRevive(GameProfile profile) {
+    private void setPlayerHeartsOnRevive(PlayerConfigEntry profile) {
         try {
             LifestealServerConfig config = LifestealServerConfig.getInstance();
             int reviveHearts = config.getReviveHearts();
             double reviveHealth = reviveHearts * 2.0; // Convert hearts to health points
 
             // Check if player is currently online
-            net.minecraft.server.network.ServerPlayerEntity onlinePlayer = server.getPlayerManager().getPlayer(profile.getId());
+            net.minecraft.server.network.ServerPlayerEntity onlinePlayer = server.getPlayerManager().getPlayer(profile.id());
             if (onlinePlayer != null) {
                 // Player is online, set their hearts immediately
                 var attribute = onlinePlayer.getAttributeInstance(EntityAttributes.MAX_HEALTH);
                 if (attribute != null) {
                     attribute.setBaseValue(reviveHealth);
                     onlinePlayer.setHealth((float) reviveHealth);
-                    LifestealFabric.LOGGER.info("Set " + profile.getName() + "'s hearts to " + reviveHearts + " (online)");
+                    LifestealFabric.LOGGER.info("Set " + profile.name() + "'s hearts to " + reviveHearts + " (online)");
                 }
             } else {
                 // Player is offline, we need to modify their data when they join
                 // For now, just log that they will be set to default hearts when they join
-                LifestealFabric.LOGGER.info("Player " + profile.getName() + " is offline, they will have " + reviveHearts + " hearts when they join");
+                LifestealFabric.LOGGER.info("Player " + profile.name() + " is offline, they will have " + reviveHearts + " hearts when they join");
             }
 
         } catch (Exception e) {
-            LifestealFabric.LOGGER.error("Error setting hearts for revived player " + profile.getName() + ": " + e.getMessage(), e);
+            LifestealFabric.LOGGER.error("Error setting hearts for revived player " + profile.name() + ": " + e.getMessage(), e);
         }
     }
 }

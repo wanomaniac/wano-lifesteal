@@ -39,7 +39,7 @@ public class HeartItem extends Item {
             return ActionResult.PASS;
         }
         
-        if (world.isClient) {
+        if (world.isClient()) {
             // Client side: just return success for animation, don't modify anything
             return ActionResult.SUCCESS;
         }

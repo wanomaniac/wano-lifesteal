@@ -2,6 +2,7 @@ package dogwhale65.lifesteal.util;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.util.WorldSavePath;
 
 import java.io.File;
@@ -11,10 +12,10 @@ import java.util.UUID;
 
 public record PlayerNbtUtil(MinecraftServer server) {
     public boolean doesNbtPlayerDataExist(String name) {
-        Optional<GameProfile> profile = Objects.requireNonNull(server.getUserCache()).findByName(name);
+        Optional<PlayerConfigEntry> profile = server.getApiServices().nameToIdCache().findByName(name);
         if (profile.isEmpty()) return false;
 
-        UUID uuid = profile.get().getId();
+        UUID uuid = profile.get().id();
 
         File file = new File(server.getSavePath(WorldSavePath.PLAYERDATA).toFile(),
                 uuid.toString() + ".dat");
@@ -23,10 +24,10 @@ public record PlayerNbtUtil(MinecraftServer server) {
     }
 
     public void writeHealthToNbtPlayer(String name, double hearts) {
-        Optional<GameProfile> profile = Objects.requireNonNull(server.getUserCache()).findByName(name);
+        Optional<PlayerConfigEntry> profile = server.getApiServices().nameToIdCache().findByName(name);
         if (profile.isEmpty()) return;
 
-        UUID uuid = profile.get().getId();
+        UUID uuid = profile.get().id();
 
         File file = new File(server.getSavePath(WorldSavePath.PLAYERDATA).toFile(),
                 uuid.toString() + ".dat");
@@ -69,10 +70,10 @@ public record PlayerNbtUtil(MinecraftServer server) {
     }
 
     public double getHealthFromNbtPlayer(String name) {
-        Optional<GameProfile> profile = Objects.requireNonNull(server.getUserCache()).findByName(name);
+        Optional<PlayerConfigEntry> profile = server.getApiServices().nameToIdCache().findByName(name);
         if (profile.isEmpty()) return -1;
 
-        UUID uuid = profile.get().getId();
+        UUID uuid = profile.get().id();
 
         File file = new File(server.getSavePath(WorldSavePath.PLAYERDATA).toFile(),
                 uuid.toString() + ".dat");

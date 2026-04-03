@@ -16,12 +16,9 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class DeathEventHandler {
 
@@ -121,7 +118,7 @@ public class DeathEventHandler {
                 newPlayer.sendMessage(Text.literal(spectatorMessage), false);
 
                 // Broadcast message to server
-                MinecraftServer server = newPlayer.getServer();
+                MinecraftServer server = newPlayer.getEntityWorld().getServer();
                 if (server != null) {
                     server.getPlayerManager().broadcast(
                         Text.literal("§c" + newPlayer.getName().getString() + " has run out of hearts and is now spectating!"),
@@ -142,14 +139,14 @@ public class DeathEventHandler {
             if (entity instanceof ServerPlayerEntity serverPlayer) {
                 if (serverPlayer.isSpectator()) {
                     // Suppress death messages for spectator players completely
-                    ((ServerWorld) serverPlayer.getWorld()).getGameRules().get(GameRules.SHOW_DEATH_MESSAGES).set(false, serverPlayer.getServer());
+                    ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, false, serverPlayer.getEntityWorld().getServer());
                     // Don't broadcast anything for spectator deaths
-                    ((ServerWorld) serverPlayer.getWorld()).getGameRules().get(GameRules.SHOW_DEATH_MESSAGES).set(true, serverPlayer.getServer());
+                    ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, true, serverPlayer.getEntityWorld().getServer());
                 } else if (isFullDead(serverPlayer)) {
                     // Suppress the default death message for final deaths
-                    ((ServerWorld) serverPlayer.getWorld()).getGameRules().get(GameRules.SHOW_DEATH_MESSAGES).set(false, serverPlayer.getServer());
-                    serverPlayer.getServer().getPlayerManager().broadcast(createCustomDeathMessage(serverPlayer.getName().getString()), false);
-                    ((ServerWorld) serverPlayer.getWorld()).getGameRules().get(GameRules.SHOW_DEATH_MESSAGES).set(true, serverPlayer.getServer());
+                    ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, false, serverPlayer.getEntityWorld().getServer());
+                    Objects.requireNonNull(serverPlayer.getEntityWorld().getServer()).getPlayerManager().broadcast(createCustomDeathMessage(serverPlayer.getName().getString()), false);
+                    ((ServerWorld) serverPlayer.getEntityWorld()).getGameRules().setValue(GameRules.SHOW_DEATH_MESSAGES, true, serverPlayer.getEntityWorld().getServer());
                 }
             }
             return true; // Allow death to proceed
@@ -186,7 +183,7 @@ public class DeathEventHandler {
 
         // Enhanced deathban sequence logic
         if (config.isDeathbanSequenceEnabled() && currentMaxHealth <= HEART_VALUE) {
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = player.getEntityWorld().getServer();
             if (server != null) {
                 int steps = config.getDeathbanSequenceStepCount();
                 int delaySeconds = config.getDeathbanSequenceStepDelaySeconds();
@@ -238,12 +235,12 @@ public class DeathEventHandler {
 
     // Ban the player if they die with 1 heart
     private static void banPlayer(ServerPlayerEntity player) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.getEntityWorld().getServer();
 
         if (server != null) {
             String banMessage = LifestealServerConfig.getInstance().getRandomDeathbanMessage();
             BannedPlayerEntry banEntry = new BannedPlayerEntry(
-                    player.getGameProfile(),
+                    player.getPlayerConfigEntry(),
                     new Date(),
                     "Server",
                     null,
@@ -326,7 +323,7 @@ public class DeathEventHandler {
         // Calculate chance based on enchantment level
         int chance = enchantmentLevel * 10; // Level I: 10%, Level II: 20%, Level III: 30%
         
-        if (attacker.getWorld().random.nextInt(100) < chance) {
+        if (attacker.getEntityWorld().random.nextInt(100) < chance) {
             LifestealFabric.LOGGER.info("LifeSteal enchantment triggered! Level: " + enchantmentLevel);
             
             // Check if heart items are enabled
